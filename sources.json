@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updatedAt": "2026-12-25T05:40:01.951Z",
+  "updatedAt": "2026-12-25T19:15:35.799Z",
   "namespace": "skills-sh",
   "providers": {
     "official": {
@@ -2208,8 +2208,8 @@
         "agents": {
           "owner": "wshobson",
           "repo": "agents",
-          "rev": "a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5",
-          "sha256": "09xgqd41n5awg671yn3hxbyyvakpc3irvxmvgf1q6lnz1scwnb4q"
+          "rev": "6bd882757248cbe78282d8625b61fec169bf3045",
+          "sha256": "15lhzi0yd9n28sz75chlzgsaal7kp6crwyqyfb9j0m4pp71qcljb"
         }
       }
     }
