@@ -68,6 +68,54 @@
         else {}
       )
     );
+
+  # Agents may take a skill's name from its frontmatter or from its directory,
+  # so a rename changes both.
+  applyRename = entry: let
+    rename = entry.rename or {};
+    newName = plugin: rename.${plugin} or plugin;
+    plugins = map newName entry.plugins;
+    unselected = lib.subtractLists entry.plugins (builtins.attrNames rename);
+    invalid = lib.filter (name: builtins.match "[a-z0-9]+(-[a-z0-9]+)*" name == null) (builtins.attrValues rename);
+  in
+    if rename == {}
+    then entry
+    else if unselected != []
+    then throw "rename: skill(s) not listed in `plugins`: ${lib.concatStringsSep ", " unselected}"
+    else if invalid != []
+    then throw "rename: new names must be lowercase letters, digits and single hyphens: ${lib.concatStringsSep ", " invalid}"
+    else if !lib.allUnique plugins
+    then throw "rename: two skills would share a name: ${lib.concatStringsSep ", " plugins}"
+    else
+      entry
+      // {
+        inherit plugins;
+        drv = pkgs.runCommandLocal "agent-skills-renamed" {} ''
+          mkdir -p "$out"
+          ${lib.concatMapStringsSep "\n" (plugin: ''
+              cp -rL "${entry.drv}/${plugin}" "$out/${newName plugin}"
+            '')
+            entry.plugins}
+          chmod -R u+w "$out"
+          ${lib.concatStringsSep "\n" (lib.mapAttrsToList (plugin: name: ''
+                skill="$out/${name}/SKILL.md"
+                note='> Originally named `${plugin}`.'
+                if [ "$(head -n 1 "$skill")" = "---" ]; then
+                  declared=$(sed -n '1,/^---$/s/^name: *//p' "$skill")
+                  if [ -n "$declared" ] && [ "$declared" != '${plugin}' ]; then
+                    note="> Originally named \`$declared\` (directory \`${plugin}\`)."
+                  fi
+                  sed -i -e '1,/^---$/s/^name:.*/name: ${name}/' -e "2,/^---\$/{/^---\$/a\\
+              \\
+              $note
+                  }" "$skill"
+                else
+                  sed -i "1i $note\n" "$skill"
+                fi
+            '')
+            rename)}
+        '';
+      };
 in {
   inherit mkSkill;
 
@@ -92,27 +140,30 @@ in {
         plugins,
         scopes ? null,
         prefix ? "",
+        rename ? {},
       }:
         builtins.seq (assertKnownPlugins self.availablePlugins plugins) {
-          inherit plugins scopes prefix;
+          inherit plugins scopes prefix rename;
           drv = self;
         };
     };
 
   materializeConfiguredSkill = entry:
-    if entry ? drv
-    then entry
-    else if entry ? __agenticSkill && entry ? src && entry ? skillMap
-    then
-      entry
-      // {
-        drv = mkSkillDerivation {
-          inherit (entry) src skillMap;
-          pname = "agent-skill-bundle";
-          inlineContent = entry.__inlineSkillContent or {};
-        };
-      }
-    else entry;
+    applyRename (
+      if entry ? drv
+      then entry
+      else if entry ? __agenticSkill && entry ? src && entry ? skillMap
+      then
+        entry
+        // {
+          drv = mkSkillDerivation {
+            inherit (entry) src skillMap;
+            pname = "agent-skill-bundle";
+            inlineContent = entry.__inlineSkillContent or {};
+          };
+        }
+      else entry
+    );
 
   mkSkillPackage = {
     owner,
@@ -188,8 +239,9 @@ in {
         plugins,
         scopes ? null,
         prefix ? "",
+        rename ? {},
       }: {
-        inherit plugins scopes prefix;
+        inherit plugins scopes prefix rename;
         drv = self;
       };
     };
@@ -200,9 +252,9 @@ in {
     orgs = lib.foldl' lib.recursiveUpdate {} (lib.attrValues providers);
   in
     lib.mapAttrs (
-      org: orgRepos:
+      _: orgRepos:
         lib.mapAttrs (
-          repoName: repoData:
+          _: repoData:
             mkSkill repoData
         )
         orgRepos

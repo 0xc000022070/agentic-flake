@@ -149,10 +149,11 @@
       plugins,
       scopes ? null,
       prefix ? "",
+      rename ? {},
     }:
       builtins.seq (assertKnownPlugins availablePlugins plugins)
       (builtins.seq (assertNoAmbiguousPlugins duplicateMap plugins) {
-        inherit plugins scopes prefix src skillMap availablePlugins;
+        inherit plugins scopes prefix rename src skillMap availablePlugins;
         __agenticSkill = true;
       });
   };
@@ -192,9 +193,10 @@
         plugins,
         scopes ? null,
         prefix ? "",
+        rename ? {},
       }:
         builtins.seq (assertKnownPlugins baseEntry.availablePlugins plugins) {
-          inherit plugins scopes prefix;
+          inherit plugins scopes prefix rename;
           src = "inline";
           inherit skillMap;
           availablePlugins = baseEntry.availablePlugins;

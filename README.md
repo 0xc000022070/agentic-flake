@@ -64,6 +64,19 @@ For umbrella repos (a single `SKILL.md` at the repo root), set `name` to control
 
 `mkSkill` also accepts local paths (`src = ./skills;`) and fetcher results (`pkgs.fetchFromGitHub`, `builtins.fetchGit`) if you prefer explicit pins inside the file. See [examples/4-external-repo](./examples/4-external-repo/) for a complete flake.
 
+## renaming a skill
+
+`rename` changes both the installed directory and the `name` in `SKILL.md`, which is what agents show. It also adds an "Originally named" line at the top of the skill's text. The source stays untouched:
+
+```nix
+(agentic-flake.lib.mkSkill {src = inputs.taste-skill;} {
+  plugins = ["taste-skill"];
+  rename.taste-skill = "web-taste";
+})
+```
+
+References to the old name inside the skill's own files are not rewritten.
+
 ## upgrading skills
 
 - **Catalog skills** (`pkgs.agent-skills.*`) are pinned by this flake's `sources.json` and refreshed by CI. Pull the latest pins with `nix flake update agentic-flake`.
