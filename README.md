@@ -75,7 +75,7 @@ For umbrella repos (a single `SKILL.md` at the repo root), set `name` to control
 })
 ```
 
-References to the old name inside the skill's own files are not rewritten.
+Install paths in `SKILL.md` that use the old name, such as `~/.claude/skills/taste-skill/`, are rewritten too. Other references to the old name, and the skill's other files, are left alone.
 
 ## upgrading skills
 

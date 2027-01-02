@@ -212,7 +212,7 @@ in {
           - a workspace name defined in `workspaces`
           If omitted, inherits `defaultScopes`.
         - `prefix`: string prepended to each skill directory name (to avoid conflicts)
-        - `rename`: new names for selected skills, applied to the directory and to `name` in SKILL.md, which also gets an "Originally named" line
+        - `rename`: new names for selected skills, applied to the directory and to `name` and install paths in SKILL.md, which also gets an "Originally named" line
 
         Skills are symlinked at activation time into each scope directory as:
         `<scope-dir>/<prefix><plugin-name>/` → `<store-path>/<plugin-name>/`

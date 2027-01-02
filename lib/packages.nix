@@ -99,6 +99,7 @@
           chmod -R u+w "$out"
           ${lib.concatStringsSep "\n" (lib.mapAttrsToList (plugin: name: ''
                 skill="$out/${name}/SKILL.md"
+                declared=
                 note='> Originally named `${plugin}`.'
                 if [ "$(head -n 1 "$skill")" = "---" ]; then
                   declared=$(sed -n '1,/^---$/s/^name: *//p' "$skill")
@@ -112,6 +113,11 @@
                 else
                   sed -i "1i $note\n" "$skill"
                 fi
+                for old in "$declared" '${plugin}'; do
+                  if [[ "$old" =~ ^[A-Za-z0-9_-]+$ ]]; then
+                    sed -i -E "s#(^|[^[:alnum:]_-])(\.[a-z-]+/skills/)$old/#\1\2${entry.prefix or ""}${name}/#g" "$skill"
+                  fi
+                done
             '')
             rename)}
         '';
